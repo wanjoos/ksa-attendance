@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>전체모임 출석체크</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 로딩 오버레이 -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>처리중...</p>
+    </div>
+
+    <!-- 메인 화면 선택 -->
+    <div id="mainScreen" class="screen active">
+        <div class="container">
+            <div class="header">
+                <h1>📋 2025학년도 KSA한마당체육대회</h1>
+                <p class="subtitle">출석체크 시스템</p>
+            </div>
+            <div class="main-buttons">
+                <button class="main-btn teacher-btn" onclick="showTeacherLogin()">
+                    <div class="btn-icon">👨‍🏫</div>
+                    <div class="btn-text">담임 선생님</div>
+                </button>
+                <button class="main-btn admin-btn" onclick="showAdminLogin()">
+                    <div class="btn-icon">👨‍💼</div>
+                    <div class="btn-text">관리자</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 담임 선생님 로그인 화면 -->
+    <div id="teacherLoginScreen" class="screen">
+        <div class="container">
+            <button class="back-btn" onclick="showMainScreen()">← 뒤로</button>
+            <div class="header">
+                <h1>👨‍🏫 담임 선생님</h1>
+                <p class="subtitle">학년과 반을 선택해주세요</p>
+            </div>
+            
+            <div class="form-group">
+                <label>학년 선택</label>
+                <div class="grade-buttons">
+                    <button class="select-btn" data-grade="1" onclick="selectGrade(1)">1학년</button>
+                    <button class="select-btn" data-grade="2" onclick="selectGrade(2)">2학년</button>
+                    <button class="select-btn" data-grade="3" onclick="selectGrade(3)">3학년</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>반 선택</label>
+                <div id="classButtons" class="class-buttons">
+                    <!-- 동적으로 생성됨 -->
+                </div>
+            </div>
+
+            <div id="teacherInfo" class="teacher-info hidden">
+                <div class="info-card">
+                    <p class="info-label">담임 선생님</p>
+                    <p class="info-value" id="teacherName"></p>
+                </div>
+            </div>
+
+            <button id="confirmTeacher" class="confirm-btn hidden" onclick="showAttendanceScreen()">
+                확인 및 출석체크 시작
+            </button>
+        </div>
+    </div>
+
+    <!-- 출석체크 화면 -->
+    <div id="attendanceScreen" class="screen">
+        <div class="container">
+            <button class="back-btn" onclick="confirmBack()">← 뒤로</button>
+            <div class="header">
+                <h2 id="classTitle"></h2>
+                <p class="subtitle" id="teacherSubtitle"></p>
+            </div>
+
+            <div class="attendance-summary">
+                <div class="summary-item">
+                    <div class="summary-label">전체</div>
+                    <div class="summary-value" id="totalStudents">0</div>
+                </div>
+                <div class="summary-item present">
+                    <div class="summary-label">출석</div>
+                    <div class="summary-value" id="presentCount">0</div>
+                </div>
+                <div class="summary-item absent">
+                    <div class="summary-label">결석</div>
+                    <div class="summary-value" id="absentCount">0</div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="markAllPresent()">
+                    ✅ 전체 출석 선택
+                </button>
+                <button class="quick-btn filter-btn" onclick="toggleAbsentFilter()">
+                    🔍 <span id="filterText">결석자만 보기</span>
+                </button>
+            </div>
+
+            <div id="studentList" class="student-list">
+                <!-- 동적으로 생성됨 -->
+            </div>
+
+            <button class="submit-btn" onclick="submitAttendance()">
+                📤 출석 제출하기
+            </button>
+        </div>
+    </div>
+
+    <!-- 관리자 로그인 화면 -->
+    <div id="adminLoginScreen" class="screen">
+        <div class="container">
+            <button class="back-btn" onclick="showMainScreen()">← 뒤로</button>
+            <div class="header">
+                <h1>👨‍💼 관리자 로그인</h1>
+                <p class="subtitle">비밀번호를 입력해주세요</p>
+            </div>
+            
+            <div class="form-group">
+                <label>비밀번호</label>
+                <input type="password" id="adminPassword" class="password-input" placeholder="비밀번호 입력">
+                <p class="hint-text">힌트: admin2025</p>
+            </div>
+
+            <button class="confirm-btn" onclick="adminLogin()">로그인</button>
+        </div>
+    </div>
+
+    <!-- 관리자 대시보드 -->
+    <div id="adminDashboard" class="screen">
+        <div class="container">
+            <button class="back-btn" onclick="showMainScreen()">← 로그아웃</button>
+            <div class="header">
+                <h1>📊 관리자 대시보드</h1>
+                <p class="subtitle">전체 출석 현황</p>
+            </div>
+
+            <div class="admin-summary">
+                <div class="summary-card">
+                    <div class="card-title">전체 출석률</div>
+                    <div class="card-value" id="totalAttendanceRate">0%</div>
+                </div>
+                <div class="summary-card">
+                    <div class="card-title">체크 완료</div>
+                    <div class="card-value" id="completedClasses">0/36</div>
+                </div>
+            </div>
+
+            <div class="admin-actions">
+                <button class="action-btn download-btn" onclick="downloadExcel()">
+                    📥 엑셀 다운로드
+                </button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('overview')">전체 현황</button>
+                <button class="tab-btn" onclick="showTab('statistics')">통계</button>
+                <button class="tab-btn" onclick="showTab('absent')">결석자 확인</button>
+            </div>
+
+            <div id="overviewTab" class="tab-content active">
+                <div id="gradesList">
+                    <!-- 동적으로 생성됨 -->
+                </div>
+            </div>
+
+            <div id="statisticsTab" class="tab-content">
+                <div class="stats-section">
+                    <h3>학년별 출석률</h3>
+                    <div id="gradeStats"></div>
+                </div>
+                <div class="stats-section">
+                    <h3>결석 사유별 통계</h3>
+                    <div id="absenceReasons"></div>
+                </div>
+            </div>
+
+            <div id="absentTab" class="tab-content">
+                <div id="absentList">
+                    <!-- 동적으로 생성됨 -->
+                </div>
+            </div>
+
+            <button class="refresh-btn" onclick="refreshAdminData()">
+                🔄 새로고침
+            </button>
+        </div>
+    </div>
+
+    <!-- 결석 사유 모달 -->
+    <div id="absenceModal" class="modal">
+        <div class="modal-content">
+            <h3>결석 사유 선택</h3>
+            <p class="modal-subtitle" id="modalStudentName"></p>
+            <div class="reason-buttons">
+                <button class="reason-btn" onclick="setAbsenceReason('공결')">공결</button>
+                <button class="reason-btn" onclick="setAbsenceReason('병결')">병결</button>
+                <button class="reason-btn" onclick="setAbsenceReason('무단결석')">무단결석</button>
+                <button class="reason-btn" onclick="setAbsenceReason('기타')">기타 (HP등)</button>
+            </div>
+            <button class="modal-cancel" onclick="closeAbsenceModal()">취소</button>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
